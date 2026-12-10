@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "kevin.sysmon",
+  "name": "System monitor",
+  "version": "0.2.0",
+  "author": "Kevin",
+  "description": "Bar widget showing CPU usage, fan speed, disk and memory usage",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "System monitor",
+    "description": "CPU, fan, disk and memory usage",
+    "category": "System",
+    "allowMultiple": false
+  }
+}
