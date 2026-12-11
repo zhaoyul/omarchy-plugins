@@ -1,0 +1,9 @@
+[submodule "kevin.sysmon"]
+	path = kevin.sysmon
+	url = https://github.com/zhaoyul/omarchy-sysmon.git
+[submodule "kevin.alt-meta"]
+	path = kevin.alt-meta
+	url = https://github.com/zhaoyul/omarchy-alt-meta.git
+[submodule "kevin.maki-watch"]
+	path = kevin.maki-watch
+	url = https://github.com/zhaoyul/omarchy-maki-watch.git
