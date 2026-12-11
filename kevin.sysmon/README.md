@@ -14,9 +14,11 @@ percentage, memory total). Click to refresh immediately. Data refreshes every
 
 ## Install
 
+From the consolidated [`omarchy-plugins`](https://github.com/zhaoyul/omarchy-plugins) repo:
+
 ```sh
-git clone https://github.com/zhaoyul/omarchy-sysmon.git \
-  ~/.config/omarchy/plugins/kevin.sysmon
+git clone https://github.com/zhaoyul/omarchy-plugins.git ~/Work/omarchy-plugins
+ln -sfn ~/Work/omarchy-plugins/kevin.sysmon ~/.config/omarchy/plugins/kevin.sysmon
 
 omarchy-shell shell rescanPlugins
 omarchy plugin enable kevin.sysmon
