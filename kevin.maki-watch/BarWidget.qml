@@ -1,18 +1,20 @@
 import QtQuick
+import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Commons as Commons
 import qs.Ui
 
-BarWidget {
+Panel {
   id: root
   moduleName: "kevin.maki-watch"
+  ipcTarget: "maki-watch"
 
   property var items: []
 
   function clean(value) {
     var s = String(value === null || value === undefined ? "" : value)
-    s = s.replace(/[<>&"'\n\r\t]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40)
+    s = s.replace(/[<>&"'\n\r\t]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60)
     return s === "" ? "--" : s
   }
 
@@ -20,23 +22,23 @@ BarWidget {
     if (!statusProc.running) statusProc.running = true
   }
 
+  function shellQuote(s) {
+    return "'" + String(s).replace(/'/g, "'\\''") + "'"
+  }
+
   function openWindow(windowName) {
     openProc.command = ["bash", "-lc",
       "tmux has-session -t maki 2>/dev/null && tmux select-window -t " + shellQuote("maki:" + windowName) + " 2>/dev/null; " +
       "omarchy-launch-or-focus-tui --app-id=org.omarchy.maki -- tmux attach-session -t maki"]
     openProc.running = true
-  }
-
-  function shellQuote(s) {
-    return "'" + String(s).replace(/'/g, "'\\''") + "'"
+    root.close()
   }
 
   function summaryText() {
-    if (!items || items.length === 0) return "maki: no projects"
-    return items.map(function(it) {
-      var state = it.running ? "running" : "stopped"
-      return it.name + ": " + state + " · " + it.title + " (" + it.updatedAgo + ")"
-    }).join("\n")
+    if (!items || items.length === 0) return "No maki projects"
+    var running = 0
+    for (var i = 0; i < items.length; i++) if (items[i].running) running++
+    return running + "/" + items.length + " running"
   }
 
   Component.onCompleted: refresh()
@@ -78,36 +80,155 @@ BarWidget {
 
   Process { id: openProc }
 
-  implicitWidth: row.implicitWidth
-  implicitHeight: row.implicitHeight
+  implicitWidth: button.implicitWidth
+  implicitHeight: button.implicitHeight
 
-  Row {
-    id: row
-    spacing: Commons.Style.space(4)
-
-    Repeater {
-      model: root.items
-      delegate: WidgetButton {
-        required property var modelData
-        bar: root.bar
-        text: (modelData.running ? "● " : "○ ") + modelData.name
-        fontSize: Commons.Style.font.caption
-        horizontalMargin: 4
-        tooltipText: modelData.name + " (" + modelData.window + ")\n" +
-          (modelData.running ? "running" : "stopped") + "\n" +
-          modelData.title + "\n" + modelData.updatedAgo + "\n" + modelData.cwd
-        onPressed: root.openWindow(modelData.window)
-      }
+  BarIconButton {
+    id: button
+    anchors.fill: parent
+    bar: root.bar
+    text: "󰚩" // robot/agent icon
+    tooltipText: "Maki agents · " + root.summaryText()
+    onPressed: {
+      root.refresh()
+      root.toggle()
     }
+  }
 
-    WidgetButton {
-      visible: !root.items || root.items.length === 0
-      bar: root.bar
-      text: "maki --"
-      fontSize: Commons.Style.font.caption
-      horizontalMargin: 4
-      tooltipText: "No maki projects configured"
-      onPressed: root.refresh()
+  KeyboardPanel {
+    id: panel
+    anchorItem: button
+    owner: root
+    bar: root.bar
+    open: root.opened
+    contentWidth: panel.fittedContentWidth(Commons.Style.space(340))
+    contentHeight: panel.fittedContentHeight(column.implicitHeight, Commons.Style.space(420))
+
+    PanelKeyCatcher {
+      anchors.fill: parent
+      onCloseRequested: root.close()
+      onTabRequested: function(direction) { root.switchPanel(direction) }
+
+      Flickable {
+        id: flick
+        anchors.fill: parent
+        contentWidth: width
+        contentHeight: column.implicitHeight
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        flickableDirection: Flickable.VerticalFlick
+        interactive: contentHeight > height
+
+        Column {
+          id: column
+          width: flick.width
+          spacing: Commons.Style.space(6)
+
+          Text {
+            width: parent.width
+            text: "Maki agents"
+            color: root.barForeground
+            font.family: bar ? bar.fontFamily : Commons.Style.font.family
+            font.pixelSize: Commons.Style.font.title
+            font.bold: true
+          }
+
+          Text {
+            width: parent.width
+            text: root.summaryText()
+            color: Qt.darker(root.barForeground, 1.35)
+            font.family: bar ? bar.fontFamily : Commons.Style.font.family
+            font.pixelSize: Commons.Style.font.caption
+          }
+
+          Rectangle {
+            width: parent.width
+            height: 1
+            color: Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, 0.12)
+          }
+
+          Repeater {
+            model: root.items
+            delegate: Rectangle {
+              required property var modelData
+              width: column.width
+              radius: Commons.Style.radius.sm
+              color: mouse.containsMouse ? Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, 0.10)
+                                         : Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, 0.04)
+              implicitHeight: rowContent.implicitHeight + Commons.Style.space(12)
+
+              MouseArea {
+                id: mouse
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: root.openWindow(modelData.window)
+              }
+
+              Column {
+                id: rowContent
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.margins: Commons.Style.space(8)
+                spacing: Commons.Style.space(2)
+
+                RowLayout {
+                  width: parent.width
+                  spacing: Commons.Style.space(6)
+
+                  Text {
+                    text: modelData.running ? "●" : "○"
+                    color: modelData.running ? "#7bd88f" : Qt.darker(root.barForeground, 1.7)
+                    font.pixelSize: Commons.Style.font.body
+                  }
+                  Text {
+                    Layout.fillWidth: true
+                    text: modelData.name
+                    color: root.barForeground
+                    font.family: bar ? bar.fontFamily : Commons.Style.font.family
+                    font.pixelSize: Commons.Style.font.body
+                    font.bold: true
+                    elide: Text.ElideRight
+                  }
+                  Text {
+                    text: modelData.updatedAgo
+                    color: Qt.darker(root.barForeground, 1.4)
+                    font.family: bar ? bar.fontFamily : Commons.Style.font.family
+                    font.pixelSize: Commons.Style.font.caption
+                  }
+                }
+
+                Text {
+                  width: parent.width
+                  text: modelData.title
+                  color: Qt.darker(root.barForeground, 1.25)
+                  font.family: bar ? bar.fontFamily : Commons.Style.font.family
+                  font.pixelSize: Commons.Style.font.caption
+                  elide: Text.ElideRight
+                }
+
+                Text {
+                  width: parent.width
+                  text: modelData.cwd
+                  color: Qt.darker(root.barForeground, 1.6)
+                  font.family: bar ? bar.fontFamily : Commons.Style.font.family
+                  font.pixelSize: Commons.Style.font.caption
+                  elide: Text.ElideMiddle
+                }
+              }
+            }
+          }
+
+          Text {
+            visible: !root.items || root.items.length === 0
+            width: parent.width
+            text: "No maki tmux windows found."
+            color: Qt.darker(root.barForeground, 1.4)
+            font.family: bar ? bar.fontFamily : Commons.Style.font.family
+            font.pixelSize: Commons.Style.font.body
+          }
+        }
+      }
     }
   }
 }

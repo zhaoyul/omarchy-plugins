@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Emits one TSV line per configured project:
+# Emits one TSV line per maki project window:
 # name \t window \t cwd \t running(0/1) \t session_title \t updated_ago
+# Projects are discovered from tmux session "maki" windows; falls back to
+# configured defaults when the session does not exist.
 
 session="maki"
-# name|window|cwd
-projects=(
-  "agent|zhenggong-agent|$HOME/sandbox/zhenggong-agent"
-  "old-app|old-app|$HOME/sandbox/zhegngong-old-app"
+# fallback: name|window|cwd
+fallback_projects=(
+  "zhenggong-agent|zhenggong-agent|$HOME/sandbox/zhenggong-agent"
+  "zhegngong-old-app|zhegngong-old-app|$HOME/sandbox/zhegngong-old-app"
 )
 
 has_tmux=0
@@ -31,16 +33,15 @@ is_running_cwd() {
   return 1
 }
 
-for entry in "${projects[@]}"; do
-  IFS='|' read -r name window cwd <<<"$entry"
-  running=0
+emit_project() {
+  local name="$1" window="$2" cwd="$3"
+  local running=0
 
   if [[ $has_tmux -eq 1 ]] && tmux has-session -t "$session" 2>/dev/null; then
     if tmux list-windows -t "$session" -F '#{window_name}' 2>/dev/null | grep -Fxq "$window"; then
+      local pane_pid
       pane_pid=$(tmux list-panes -t "$session:$window" -F '#{pane_pid}' 2>/dev/null | head -n1 || true)
-      if [[ -n "${pane_pid:-}" ]] && pgrep -P "$pane_pid" -x maki >/dev/null 2>&1; then
-        running=1
-      elif [[ -n "${pane_pid:-}" ]] && pgrep -P "$pane_pid" -af maki >/dev/null 2>&1; then
+      if [[ -n "${pane_pid:-}" ]] && pgrep -P "$pane_pid" -af maki >/dev/null 2>&1; then
         running=1
       fi
     fi
@@ -49,6 +50,7 @@ for entry in "${projects[@]}"; do
     running=1
   fi
 
+  local meta title updated_ago
   meta=$(SESSIONS_JSON="$sessions_json" python3 - "$cwd" "$now" <<'PY'
 import json,sys,os
 cwd=sys.argv[1]; now=int(sys.argv[2])
@@ -75,6 +77,19 @@ PY
 )
   title=${meta%%$'\t'*}
   updated_ago=${meta#*$'\t'}
-
   printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$name" "$window" "$cwd" "$running" "$title" "$updated_ago"
-done
+}
+
+if [[ $has_tmux -eq 1 ]] && tmux has-session -t "$session" 2>/dev/null; then
+  while IFS=$'\t' read -r window pane_path; do
+    [[ -n "$window" ]] || continue
+    name=$(basename "$pane_path")
+    [[ -n "$name" ]] || name="$window"
+    emit_project "$name" "$window" "$pane_path"
+  done < <(tmux list-windows -t "$session" -F $'#{window_name}\t#{pane_current_path}' 2>/dev/null)
+else
+  for entry in "${fallback_projects[@]}"; do
+    IFS='|' read -r name window cwd <<<"$entry"
+    emit_project "$name" "$window" "$cwd"
+  done
+fi
