@@ -87,8 +87,8 @@ Panel {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: "󰚩" // robot/agent icon
-    tooltipText: "Maki agents · " + root.summaryText()
+    text: "󰆍" // terminal icon (maki in tmux)
+    tooltipText: "Maki workspaces · " + root.summaryText()
     onPressed: {
       root.refresh()
       root.toggle()
