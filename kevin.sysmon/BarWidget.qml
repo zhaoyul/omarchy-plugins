@@ -83,14 +83,14 @@ BarWidget {
 
   Row {
     id: row
-    spacing: Commons.Style.space(2)
+    spacing: 0
 
     BarIconButton {
       id: cpuButton
       bar: root.bar
       text: "󰻠" // md-cpu_64_bit
       labelText: root.cpuValue
-      slotSize: Commons.Style.bar.iconCanvas + cpuMetrics.width + Commons.Style.space(2)
+      slotSize: Commons.Style.bar.iconCanvas + cpuMetrics.width
       tooltipText: root.tooltipText
       onPressed: root.refresh()
 
@@ -107,7 +107,7 @@ BarWidget {
       bar: root.bar
       text: "󰈐" // md-fan
       labelText: root.fanValue === "--" ? "--" : root.fanValue
-      slotSize: Commons.Style.bar.iconCanvas + fanMetrics.width + Commons.Style.space(2)
+      slotSize: Commons.Style.bar.iconCanvas + fanMetrics.width
       tooltipText: root.tooltipText
       onPressed: root.refresh()
 
@@ -124,7 +124,7 @@ BarWidget {
       bar: root.bar
       text: "󰋊" // md-harddisk
       labelText: root.diskValue
-      slotSize: Commons.Style.bar.iconCanvas + diskMetrics.width + Commons.Style.space(2)
+      slotSize: Commons.Style.bar.iconCanvas + diskMetrics.width
       tooltipText: root.tooltipText
       onPressed: root.refresh()
 
@@ -141,7 +141,7 @@ BarWidget {
       bar: root.bar
       text: "󰍛" // md-memory
       labelText: root.memValue
-      slotSize: Commons.Style.bar.iconCanvas + memMetrics.width + Commons.Style.space(2)
+      slotSize: Commons.Style.bar.iconCanvas + memMetrics.width
       tooltipText: root.tooltipText
       onPressed: root.refresh()
 
