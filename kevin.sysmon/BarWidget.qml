@@ -90,16 +90,9 @@ BarWidget {
       bar: root.bar
       text: "󰻠" // md-cpu_64_bit
       labelText: root.cpuValue
-      slotSize: Commons.Style.bar.iconCanvas + cpuMetrics.width
+      slotSize: Commons.Style.bar.iconCanvas
       tooltipText: root.tooltipText
       onPressed: root.refresh()
-
-      TextMetrics {
-        id: cpuMetrics
-        font.family: cpuButton.fontFamily
-        font.pixelSize: Commons.Style.bar.iconFont
-        text: cpuButton.labelText
-      }
     }
 
     BarIconButton {
@@ -107,16 +100,9 @@ BarWidget {
       bar: root.bar
       text: "󰈐" // md-fan
       labelText: root.fanValue === "--" ? "--" : root.fanValue
-      slotSize: Commons.Style.bar.iconCanvas + fanMetrics.width
+      slotSize: Commons.Style.bar.iconCanvas
       tooltipText: root.tooltipText
       onPressed: root.refresh()
-
-      TextMetrics {
-        id: fanMetrics
-        font.family: fanButton.fontFamily
-        font.pixelSize: Commons.Style.bar.iconFont
-        text: fanButton.labelText
-      }
     }
 
     BarIconButton {
@@ -124,16 +110,9 @@ BarWidget {
       bar: root.bar
       text: "󰋊" // md-harddisk
       labelText: root.diskValue
-      slotSize: Commons.Style.bar.iconCanvas + diskMetrics.width
+      slotSize: Commons.Style.bar.iconCanvas
       tooltipText: root.tooltipText
       onPressed: root.refresh()
-
-      TextMetrics {
-        id: diskMetrics
-        font.family: diskButton.fontFamily
-        font.pixelSize: Commons.Style.bar.iconFont
-        text: diskButton.labelText
-      }
     }
 
     BarIconButton {
@@ -141,16 +120,9 @@ BarWidget {
       bar: root.bar
       text: "󰍛" // md-memory
       labelText: root.memValue
-      slotSize: Commons.Style.bar.iconCanvas + memMetrics.width
+      slotSize: Commons.Style.bar.iconCanvas
       tooltipText: root.tooltipText
       onPressed: root.refresh()
-
-      TextMetrics {
-        id: memMetrics
-        font.family: memButton.fontFamily
-        font.pixelSize: Commons.Style.bar.iconFont
-        text: memButton.labelText
-      }
     }
   }
 }
